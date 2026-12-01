@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solar System — A Scroll Journey</title>
+  <meta name="description" content="Scroll to fly through a 3D solar system, from the Sun to Neptune.">
+  <meta name="theme-color" content="#02030a">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="loader">
+    <div class="orbit"><i></i></div>
+    <p>Preparing launch…</p>
+    <div class="bar"><span id="loadbar"></span></div>
+  </div>
+
+  <canvas id="scene"></canvas>
+
+  <div id="topbar"><i id="progress"></i></div>
+
+  <header class="hud">
+    <div class="brand">SOLAR<span>SYSTEM</span></div>
+    <div class="readout">
+      <span id="rName">Overview</span>
+      <span id="rSub"></span>
+    </div>
+  </header>
+
+  <nav id="dots" aria-label="Journey stops"></nav>
+
+  <main id="story"></main>
+
+  <div id="hint"><span class="mouse"><i></i></span>Scroll to travel</div>
+
+  <div id="spacer"></div>
+
+  <noscript><p style="position:fixed;inset:0;display:grid;place-items:center;color:#fff">This page needs JavaScript and WebGL.</p></noscript>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
