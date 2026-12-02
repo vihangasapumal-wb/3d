@@ -355,12 +355,17 @@ const starMaterial = new THREE.ShaderMaterial({
     uniform float uTime, uPR, uWarp; varying vec3 vC; varying float vT;
     void main(){
       vC = aColor; vT = .85 + .15*sin(uTime*.25*(1.+aPhase) + aPhase*40.);
-      gl_PointSize = aSize * uPR * (1. + uWarp*.7);
+      gl_PointSize = min(aSize * uPR * (1. + uWarp*.4), 9.);
       gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.);
     }`,
   fragmentShader: /* glsl */`
     varying vec3 vC; varying float vT;
-    void main(){ float d = length(gl_PointCoord-.5); float a = smoothstep(.5,0.,d); a*=a; gl_FragColor = vec4(vC*vT*1.3, a); }`,
+    void main(){
+      float d = length(gl_PointCoord-.5);
+      if (d > .5) discard;
+      float a = 1. - smoothstep(0., .5, d); a *= a;
+      gl_FragColor = vec4(min(vC*vT, vec3(.85)), a);
+    }`,
   transparent: true, depthWrite: false, depthTest: true, blending: THREE.AdditiveBlending
 });
 
