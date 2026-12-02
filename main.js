@@ -70,14 +70,14 @@ renderer.toneMappingExposure = 1.0;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x000000);
-const camera = new THREE.PerspectiveCamera(48, 1, 0.5, 6000);
+const camera = new THREE.PerspectiveCamera(48, 1, 1.5, 6000);
 
 let W = window.innerWidth, H = window.innerHeight, narrow = W < 800, baseFov = 48, maxScroll = 1;
 
 const rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 });
 const composer = new EffectComposer(renderer, rt);
 composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.55, 0.75, 0.9);
+const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.45, 0.6, 1.0);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
@@ -327,7 +327,7 @@ function atmosphereMaterial(hex, power) {
     uniforms: { uColor: { value: new THREE.Color(hex) }, uPower: { value: power } },
     vertexShader: `varying vec3 vN; void main(){ vN = normalize(normalMatrix*normal); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
     fragmentShader: `uniform vec3 uColor; uniform float uPower; varying vec3 vN;
-      void main(){ float i = pow(max(0., .72 - dot(vN, vec3(0.,0.,1.))), uPower); gl_FragColor = vec4(uColor * i * 2.2, i); }`,
+      void main(){ float i = pow(max(0., .72 - dot(vN, vec3(0.,0.,1.))), uPower); i = min(i, 1.); gl_FragColor = vec4(uColor * i * 1.2, i); }`,
     side: THREE.BackSide, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false
   });
 }
@@ -354,14 +354,14 @@ const starMaterial = new THREE.ShaderMaterial({
     attribute float aSize; attribute float aPhase; attribute vec3 aColor;
     uniform float uTime, uPR, uWarp; varying vec3 vC; varying float vT;
     void main(){
-      vC = aColor; vT = .7 + .3*sin(uTime*(1.+aPhase*2.) + aPhase*40.);
+      vC = aColor; vT = .85 + .15*sin(uTime*.25*(1.+aPhase) + aPhase*40.);
       gl_PointSize = aSize * uPR * (1. + uWarp*.7);
       gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.);
     }`,
   fragmentShader: /* glsl */`
     varying vec3 vC; varying float vT;
     void main(){ float d = length(gl_PointCoord-.5); float a = smoothstep(.5,0.,d); a*=a; gl_FragColor = vec4(vC*vT*1.3, a); }`,
-  transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending
+  transparent: true, depthWrite: false, depthTest: true, blending: THREE.AdditiveBlending
 });
 
 /* =====================================================================
@@ -647,7 +647,7 @@ function frame(now) {
 
   const fov = baseFov + (reduce ? 0 : 26 * travel * travel);
   if (Math.abs(fov - camera.fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
-  bloom.strength = 0.55 + 0.4 * travel;
+  bloom.strength = 0.45 + 0.3 * travel;
   starMaterial.uniforms.uWarp.value = travel;
 
   nebula.position.copy(camera.position);
